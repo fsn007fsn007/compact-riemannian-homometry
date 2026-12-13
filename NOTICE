@@ -1,0 +1,19 @@
+Third-party material in this repository:
+
+1. lean/Homometry/R5/Official.lean
+   Derived from statements/mo-65279.lean of https://github.com/lefttosolve2/open-math-agents
+   (commit a76257af31daa8d73bd20306ad2975c3152e8e64), licensed under the Apache License 2.0.
+   Changes: `theorem main` replaced by `def Statement : Prop`; proof placeholder removed; docstring changed.
+
+2. lean/Homometry/R5/D/Vendor/IntrinsicHausdorff.lean and DisjointCoverExtra.lean
+   Derived from TauCeti PR #57213 (head a058a0c71594c912c4f0b6f48962482a8f7475b2),
+   Copyright (c) 2026 The Tau Ceti contributors, licensed under the Apache License 2.0.
+   Changes: module/public keywords removed, namespace renamed, one lemma moved.
+
+3. evidence/upstream_*.lean are verbatim copies of the corresponding upstream files (Apache License 2.0).
+
+Licence of all other files:
+- Lean code, scripts, evidence and documentation: Copyright (c) 2026 Fahad Alasmari, licensed under the
+  Apache License 2.0 (LICENSE).
+- The manuscript in paper/ (homometry_v0.2.tex, homometry_v0.2.pdf): Copyright (c) 2026 Fahad Alasmari,
+  licensed under Creative Commons Attribution 4.0 International (LICENSE-CC-BY-4.0).

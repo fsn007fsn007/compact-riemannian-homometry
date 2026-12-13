@@ -1,0 +1,840 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xcolor}
+\usepackage{tabularx,array,needspace}
+\usepackage{ltablex}
+\keepXColumns
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{
+  pdftitle={Compact Homogeneous Homometric Riemannian Manifolds That Are Not Isometric},
+  pdfauthor={Fahad Alasmari},
+  pdfsubject={Riemannian geometry; distance spheres; Minkowski content; formal verification},
+  pdfkeywords={homometric manifolds, distance spheres, Minkowski content, compact Lie groups, Lean}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\setlist[enumerate,1]{label=\textup{(\roman*)}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\Hm}{\mathcal{H}}
+\newcommand{\Leb}{\mathcal{L}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\tH}{\widetilde H}
+\newcommand{\tK}{\widetilde K}
+\newcommand{\Vol}{\Leb^n}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[\textbf{TODO:} #1]}}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dist}{dist}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\title{Compact Homogeneous Homometric Riemannian Manifolds\\ That Are Not Isometric}
+\author{Fahad Alasmari\\ \normalsize Independent researcher}
+\date{December 2026 \\[2pt] \normalsize\textcolor{red!70!black}{Version 0.2 --- pre-release, not for circulation}}
+
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Call two Riemannian manifolds \emph{homometric} if distance spheres of equal radius, centred at corresponding points, have equal size, where the size of a sphere is the right derivative at $0$ of the volume of its closed $t$-neighbourhoods. J.~O'Rourke asked on MathOverflow whether homometric manifolds must be isometric. A noncompact counterexample, the punctured plane and the plane, is known. We give a compact, homogeneous counterexample. Let $P\subset\SU(3)$ be the Frobenius group of order $21$ and $\chi\colon P\to\ZZ/3$ its abelianisation. The subgroups $H=\{\chi(x)=\chi(y)\}$ and $K=\{\chi(x)=-\chi(y)\}$ of $P\times P$ are non-isomorphic groups of order $147$, yet the map $(x,y)\mapsto(x,y^{-1})$, an isometry of $G=\SU(3)\times\SU(3)$ with a product of bi-invariant metrics, carries $H$ onto $K$. We show that $X=H\backslash G$ and $Y=K\backslash G$ are compact, connected, homogeneous, real-analytic Riemannian $16$-manifolds such that, for all $x\in X$, $y\in Y$, $r>0$ and $t\ge0$, the closed $t$-neighbourhoods of the distance spheres $S_X(x,r)$ and $S_Y(y,r)$ have equal volume. In particular all sphere sizes exist and agree. On the other hand $\pi_1(X)\cong H\not\cong K\cong\pi_1(Y)$, so $X$ and $Y$ are not homotopy equivalent. The existence of sizes at every radius rests on the classical Kneser--Federer theorem on Minkowski content. We also give a self-contained proof of the special case needed. The refutation of the formal version of the question has been checked in the Lean proof assistant.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The question}\label{sec:question}
+In May 2011 J.~O'Rourke asked on MathOverflow \cite{MO} about two Riemannian manifolds with a correspondence $x_1\mapsto x_2$ between their points. Suppose that for every $x_1$ and every $d>0$ the codimension-one measure of the set of points at distance $d$ from $x_1$ equals that for $x_2$. O'Rourke called such manifolds \emph{homometric}, after homometric point sets in crystallography \cite{Patterson,RosenblattSeymour}, and asked whether they must be isometric. When the set of points at distance $d$ is discrete, he would also like its cardinality to match, ``although perhaps this is too much to ask''. No completeness or compactness is assumed, and O'Rourke preferred to make as few assumptions as possible.
+
+The comments sharpened the question.
+\begin{itemize}
+  \item T.~Johnson-Freyd made the measure precise: the size of a closed set is the derivative at $0$ of the volume of its $\varepsilon$-neighbourhoods.
+  \item A.~Petrunin suggested that homometric flat tori might exist, and posed a related question on Voronoi cells of lattices \cite{MO65491}.
+  \item B.~Kloeckner observed that, for smooth manifolds, homometry is tied to equality of volumes of balls, and that a homometric map preserves scalar curvature.
+\end{itemize}
+The question has no answer on MathOverflow. It is recorded, with a formal statement in the Lean proof assistant, as problem \texttt{mo-65279} of the \emph{Left to Solve} collection \cite{LTS,OMA}.
+
+
+Throughout, manifolds are smooth, nonempty, connected, second countable and without boundary. For a Riemannian manifold $M$ we write $d$ for its Riemannian distance and $\vol$ for its Riemannian volume. Cardinalities are cardinal numbers.
+
+\begin{definition}\label{def:size}
+Let $M$ be a Riemannian manifold. For $x\in M$ and $r>0$ let $S(x,r)=\{y:d(x,y)=r\}$ be the \emph{distance sphere}. For a set $E\subset M$ and $t\ge0$ let
+\[
+  E_t=\{y\in M:\ d(y,E)\le t\}\qquad(\emptyset_t=\emptyset)
+\]
+be its closed $t$-neighbourhood. The sphere $S(x,r)$ \emph{has size} $a\in\RR$ if $V(t)=\vol(S(x,r)_t)$ is finite for all small $t\ge0$ and $V$ has right derivative $a$ at $t=0$.
+\end{definition}
+
+\begin{definition}\label{def:homometric}
+Riemannian manifolds $X$ and $Y$ are \emph{homometric} if there is a map $f\colon X\to Y$, not assumed continuous or bijective, such that for every $x\in X$ and $r>0$ the spheres $S_X(x,r)$ and $S_Y(f(x),r)$ have a common size, and, if one of them is discrete, they have the same cardinality.
+\end{definition}
+
+Definition~\ref{def:homometric} is the Riemannian case of the formal statement \cite{OMA}, which allows more general length spaces. There volume is the Hausdorff measure of the intrinsic metric in the dimension of the manifold, normalised to agree with Lebesgue measure on $\RR^n$. For Riemannian manifolds this is the Riemannian volume \cite[3.2.46]{Federer}.
+
+\subsection{Main result}
+
+\begin{theorem}\label{thm:main}
+There are compact, connected, homogeneous, real-analytic Riemannian manifolds $X$ and $Y$ of dimension $16$ with the following properties.
+\begin{enumerate}
+  \item\label{m:tube} For all $x\in X$, $y\in Y$, $r>0$ and $t\ge0$,
+  \[
+    \vol_X\bigl(S_X(x,r)_t\bigr)=\vol_Y\bigl(S_Y(y,r)_t\bigr).
+  \]
+  Moreover $\Hm^s(S_X(x,r))=\Hm^s(S_Y(y,r))$ for every $s\ge0$, $\#S_X(x,r)=\#S_Y(y,r)$, and open and closed balls of equal radius have equal volume.
+  \item\label{m:size} Every distance sphere $S$ of $X$ or of $Y$ has a size, equal to $2\Hm^{15}(S)$.
+  \item\label{m:pi1} $\pi_1(X)$ and $\pi_1(Y)$ are non-isomorphic groups of order $147$. In particular $X$ and $Y$ are not homotopy equivalent, hence not homeomorphic and not isometric.
+\end{enumerate}
+\end{theorem}
+
+Here and below $\Hm^s$ denotes the $s$-dimensional Hausdorff measure of the Riemannian distance. For integer $s$ it is normalised to agree with Lebesgue measure on $\RR^s$; for the equalities in \ref{m:tube} any fixed normalisation may be used.
+
+By \ref{m:tube} and \ref{m:size}, \emph{every} map $f\colon X\to Y$ witnesses that $X$ and $Y$ are homometric. Hence the answer to O'Rourke's question remains negative under compactness, completeness, homogeneity and real-analyticity. The two manifolds are even locally isometric, since both are covered by the same Riemannian manifold $G=\SU(3)\times\SU(3)$. Thus no local invariant distinguishes them. The tube volumes agree as functions of $t$, not only to first order.
+
+Since $\vol X=\vol G/147=\vol Y$, item~\ref{m:tube} also shows that the normalised ball-volume functions $r\mapsto\vol B(x,r)/\vol X$ coincide for all centres. These are the local distance distributions of $X$ and $Y$ in the sense of \cite{Memoli,MemoliNeedham}. Consequently the laws of the distance between two independent uniformly distributed points also coincide.
+
+\subsection{Relation to earlier work}\label{sec:prior}
+\emph{The punctured plane.} On 2 December 2026 a Lean proof refuting the formal statement was merged into the Left to Solve repository \cite{OMAproof}. According to its description, it was generated by an AI agent. Its counterexample is the punctured plane $X=\RR^2\setminus\{0\}$, whose intrinsic metric is the Euclidean distance, together with $Y=\RR^2$ and the inclusion $f$:
+\begin{itemize}
+  \item every distance sphere of $X$ is a circle of $Y$ minus at most one point, and removing a point does not change the volume of any neighbourhood;
+  \item $X$ is not complete, so it is not isometric to $Y$.
+\end{itemize}
+Since the question imposes no completeness hypothesis, this also answers O'Rourke's question negatively as asked. The example depends essentially on incompleteness. Theorem~\ref{thm:main} shows that the answer stays negative for compact, homogeneous, real-analytic manifolds, where incompleteness is unavailable and every point looks the same.
+
+\emph{Distance distributions.} The function $r\mapsto\vol B(x,r)/\vol M$ is the local distance distribution of M\'emoli \cite{Memoli}. M\'emoli and Needham \cite{MemoliNeedham} study to what extent such distributions determine a metric measure space. For compact Riemannian manifolds they prove positive results: generic metrics on a closed surface are determined by their local distributions \cite[Prop.~3.19]{MemoliNeedham}, and constant-curvature surfaces are determined up to diffeomorphism by their global distribution \cite[Thm.~8]{MemoliNeedham}. In the other direction, \cite[Example~3.18]{MemoliNeedham} proposes two non-isometric flat tori with equal distance distributions, given by the lattices spanned by $(1,0),(1/3,1)$ and by $(1,0),(2/3,1)$. These tori are in fact isometric. Since $(2/3,1)-(1,0)=(-1/3,1)$, the second lattice is the image of the first under the reflection $(x,y)\mapsto(-x,y)$. The manifolds of Theorem~\ref{thm:main} have identical local distance distributions at all points, hence identical global distributions, but they are not homotopy equivalent. They therefore show that, in the category of compact Riemannian manifolds, distance distributions determine neither the isometry class nor the homotopy type, which answers the global-distribution versions of problems (Glo) and (Hom) of \cite{MemoliNeedham} negatively in dimension~$16$. We do not know whether such examples exist in low dimensions; Petrunin's question on flat tori \cite{MO65491} remains open.
+
+\emph{Minkowski content.} The existence of sphere sizes rests on the theorem of Kneser \cite{Kneser} and Federer \cite[3.2.39]{Federer} (Theorem~\ref{thm:federer}). Cannarsa and Czarnecki \cite{CannarsaCzarnecki} prove a version for continuous metric tensors on open subsets of $\RR^n$. Theorem~\ref{thm:size} is a routine localisation for distance spheres in complete Riemannian manifolds. We include its proof because the radii at which a sphere is singular, such as cut-locus and diameter radii, are exactly those at which annulus arguments fail (Remark~\ref{rem:annulus}).
+
+\emph{Isospectrality and small balls.} The construction resembles Sunada's method \cite{Sunada}, in which isospectral manifolds arise as quotients of a common cover. There the subgroups are related by a representation-theoretic condition. Here an isometry of the cover, which is not a group homomorphism, carries one subgroup onto the other as a set. We do not claim that $X$ and $Y$ are isospectral. Volumes of small geodesic balls determine much of the local geometry \cite{GrayVanhecke}, but $X$ and $Y$ are locally isometric, so no local invariant distinguishes them.
+
+\emph{Searches.} We searched for earlier compact examples with equal ball or sphere-volume functions:
+\begin{itemize}
+  \item in the MathOverflow threads cited above;
+  \item in the literature on distance distributions and on volumes of balls in homogeneous spaces \cite{BalchPetersonShonkwiler,HermanPakianathan};
+  \item in the literature on isospectral quotients of Lie groups;
+  \item in the available formal libraries.
+\end{itemize}
+We found no example equivalent to Theorem~\ref{thm:main}. These searches were not exhaustive, and we make no claim of priority.
+
+
+\subsection{What is new}\label{sec:new}
+We separate the contents of the paper as follows.
+\begin{itemize}
+  \item \emph{Classical mathematics.} The Kneser--Federer theorem on Minkowski content (Theorem~\ref{thm:federer}), the Hopf--Rinow theorem, the comparison of Hausdorff measure and Riemannian volume \cite[3.2.46]{Federer}, and the theory of covering spaces.
+  \item \emph{The construction.} The pair of subgroups $H,K$ related by the partial inversion, the transport principle (Proposition~\ref{prop:transport}), and Theorem~\ref{thm:main}. We did not find this construction in the literature (Section~\ref{sec:prior}), but we make no claim of priority beyond that.
+  \item \emph{Proof methods.} Theorem~\ref{thm:size} shows that sizes of distance spheres exist at every radius, by localising the Kneser--Federer theorem. Appendix~\ref{app:euclid} gives an elementary proof of the $C^1$ case of that theorem. Both are routine consequences of known mathematics. We include them because we did not find the statement at every radius in the form needed, and because the elementary route was used in the formal proof.
+  \item \emph{Machine-checked results.} A Lean proof of the negation of the formal statement \cite{OMA}, including a formal proof of the codimension-one case of Appendix~\ref{app:euclid}. Its exact scope is described in Section~\ref{sec:lean}.
+\end{itemize}
+
+\subsection{Plan of the paper}
+Section~\ref{sec:groups} constructs the groups $H$ and $K$ and proves that they are not isomorphic. Section~\ref{sec:transport} proves the transport principle. Section~\ref{sec:size} proves that distance spheres have sizes at every radius in every complete Riemannian manifold of dimension $n\ge2$. Section~\ref{sec:proof} assembles the proof of Theorem~\ref{thm:main} and reviews the exceptional radii. Section~\ref{sec:lean} describes the formal verification. Appendix~\ref{app:euclid} contains the elementary proof of the Euclidean input.
+
+\section{The groups}\label{sec:groups}
+
+Let $\zeta=e^{2\pi i/7}$ and
+\[
+  A=\diag(\zeta,\zeta^4,\zeta^2),\qquad B=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix},
+\]
+so that $Be_j=e_{j+1}$ with indices modulo $3$. Both matrices lie in $\SU(3)$: $\det A=\zeta^7=1$, and $B$ is the matrix of an even permutation. One checks $A^7=B^3=1$ and $BAB^{-1}=\diag(\zeta^2,\zeta,\zeta^4)=A^2$. Let $P=\langle A,B\rangle\subset\SU(3)$.
+
+Every element of $P$ can be written as $A^iB^j$ with $i\in\ZZ/7$, $j\in\ZZ/3$, and this representation is unique. Indeed, $A^iB^j$ has its nonzero entries exactly at the positions of the permutation matrix $B^j$, and its first nonzero entry in the first row is $\zeta^i$. Hence $P\cong\ZZ/7\rtimes\ZZ/3$ is the Frobenius group of order $21$.
+
+Let $\chi\colon P\to\ZZ/3$, $\chi(A^iB^j)=j$. Since $BAB^{-1}A^{-1}=A$, the commutator subgroup of $P$ contains $\langle A\rangle=\ker\chi$, and $P/\langle A\rangle$ is abelian. Therefore $\chi$ is the abelianisation of $P$. Define subgroups of $P\times P$ by
+\begin{equation}\label{eq:HK}
+  H=\{(x,y):\chi(x)=\chi(y)\},\qquad K=\{(x,y):\chi(x)=-\chi(y)\}.
+\end{equation}
+They are the kernels of the surjections $(x,y)\mapsto\chi(x)-\chi(y)$ and $(x,y)\mapsto\chi(x)+\chi(y)$ onto $\ZZ/3$, so $\abs{H}=\abs{K}=441/3=147$. Let
+\[
+  T\colon P\times P\to P\times P,\qquad T(x,y)=(x,y^{-1}).
+\]
+Since $\chi(y^{-1})=-\chi(y)$, we have $T(H)=K$. The map $T$ is a bijection but not a homomorphism.
+
+\begin{proposition}\label{prop:noniso}
+$H$ and $K$ are not isomorphic.
+\end{proposition}
+
+\begin{proof}
+Let $N=\langle A\rangle\times\langle A\rangle\cong\FF_7^2$, written additively, with $(u,v)$ standing for $(A^u,A^v)$. Then $N\subset H\cap K$ is normal of index $3$ in both groups, so it is the unique Sylow $7$-subgroup of each. The element $s=(B,B)$ lies in $H\setminus N$, and $s'=(B,B^{-1})$ lies in $K\setminus N$. Since $BAB^{-1}=A^2$ and $B^{-1}AB=A^4$, conjugation by these elements acts on $N$ by
+\[
+  s:(u,v)\mapsto(2u,2v),\qquad s':(u,v)\mapsto(2u,4v),
+\]
+that is, by the matrices $D=\diag(2,2)$ and $D'=\diag(2,4)$ in $\GL_2(\FF_7)$.
+
+Suppose $\psi\colon H\to K$ is an isomorphism. Then $\psi(N)=N$, so $\psi|_N$ is given by some $\alpha\in\GL_2(\FF_7)$. Moreover $\psi(s)\in s'N\cup s'^2N$, and $N$ is abelian, so conjugation by $\psi(s)$ acts on $N$ by $D'$ or by $D'^2=\diag(4,2)$. Hence $\alpha D\alpha^{-1}\in\{\diag(2,4),\diag(4,2)\}$. But $D$ is scalar, so $\alpha D\alpha^{-1}=D$, a contradiction.
+\end{proof}
+
+\begin{remark}\label{rem:count}
+The formal proof uses a different isomorphism invariant: the number of elements $g$ such that every conjugate of $g$ is a power of $g$. This number is $49$ for $H$ and $13$ for $K$, computed as follows.
+\begin{itemize}
+  \item \emph{Elements outside $N$.} Let $g\notin N$, and let $E\in\{D,D^2,D',D'^2\}$ be the matrix by which it acts on $N$. Then $I+E+E^2=0$, so $g$ has order $3$. Conjugating $g$ by $n\in N$ gives $g\cdot(E^{-1}-I)n$, where $N$ is written additively, and $E^{-1}-I$ is invertible. So the conjugacy class of $g$ contains the whole coset $gN$, which has $49$ elements, while $\langle g\rangle$ has $3$. Hence no element outside $N$ qualifies.
+  \item \emph{Elements of $N$.} An element $n\in N$ qualifies exactly when the line $\FF_7n$ is invariant under the conjugation action. In $H$ the action is scalar, so all $8$ lines are invariant, giving $1+8\cdot6=49$. In $K$ only the two coordinate axes are invariant, giving $1+2\cdot6=13$.
+\end{itemize}
+Both counts have been checked by the Lean kernel (Section~\ref{sec:lean}).
+\end{remark}
+
+\section{A transport principle}\label{sec:transport}
+
+Let $G$ be a compact connected Lie group with a bi-invariant Riemannian metric, distance $d_G$ and volume $\vol_G$.
+
+\begin{lemma}\label{lem:inv}
+Inversion $g\mapsto g^{-1}$ and all left and right translations are isometries of $(G,d_G)$.
+\end{lemma}
+
+\begin{proof}
+Translations preserve the metric tensor, hence $d_G$. For inversion, translate on the left by $g$ and on the right by $h$:
+\[
+  d_G(g^{-1},h^{-1})=d_G(g\,g^{-1}h,\ g\,h^{-1}h)=d_G(h,g).\qedhere
+\]
+\end{proof}
+
+Now let $G_1$ carry a bi-invariant metric with distance $d_1$, and give $G=G_1\times G_1$ the product metric. Its distance is
+\[
+  d_G\bigl((a,b),(c,e)\bigr)=\bigl(d_1(a,c)^2+d_1(b,e)^2\bigr)^{1/2}.
+\]
+By Lemma~\ref{lem:inv} the partial inversion $\widetilde T(g_1,g_2)=(g_1,g_2^{-1})$ is an isometry of $G$, and so is every right translation $R_w(g)=gw$.
+
+\begin{remark}
+For $G_1=\SU(3)$ every bi-invariant metric on $G_1\times G_1$ is a product: the two factors of $\su(3)\oplus\su(3)$ are perfect ideals, and invariance gives $\langle[U,V],W\rangle=-\langle V,[U,W]\rangle=0$ for $U,V$ in one factor and $W$ in the other. We do not use this. We work throughout with the product of two copies of one bi-invariant metric, which is also the metric of the formal proof.
+\end{remark}
+
+Let $\Gamma\subset G$ be a finite subgroup acting by left translations. The action is free and isometric, so $X_\Gamma=\Gamma\backslash G$ carries a unique Riemannian metric for which the projection $p_\Gamma\colon G\to X_\Gamma$ is a local isometry. Then $p_\Gamma$ is a Riemannian covering with $\abs\Gamma$ sheets.
+
+\begin{lemma}\label{lem:cover}
+Let $p=p_\Gamma$ and $N=\abs\Gamma$.
+\begin{enumerate}
+  \item\label{c:dist} $d_X(p(z),p(w))=\min_{\gamma\in\Gamma}d_G(z,\gamma w)$.
+  \item\label{c:tube} For every closed $C\subset X_\Gamma$ and $t\ge0$, $p^{-1}(C_t)=(p^{-1}C)_t$.
+  \item\label{c:vol} For every Borel set $B\subset X_\Gamma$ and every $s\ge0$, $\Hm^s(p^{-1}B)=N\,\Hm^s(B)$ and $\vol_G(p^{-1}B)=N\vol_X(B)$.
+  \item\label{c:card} $\#p^{-1}(B)=N\cdot\#B$ for every $B\subset X_\Gamma$.
+  \item\label{c:hom} Each right translation $R_w$ descends to an isometry $\Gamma z\mapsto\Gamma zw$ of $X_\Gamma$, and these isometries act transitively. In particular $X_\Gamma$ is homogeneous.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{c:dist} Since $p$ is a local isometry, it preserves the lengths of piecewise smooth curves, and every such curve in $X_\Gamma$ lifts to a curve in $G$ with any prescribed lift of its initial point. A curve from $p(z)$ to $p(w)$ therefore lifts to a curve of the same length from $z$ to some $\gamma w$, and conversely. Since $\Gamma$ is finite, the infimum is attained.
+
+\ref{c:tube} By \ref{c:dist}, $d_G(z,p^{-1}C)=d_X(p(z),C)$ for nonempty $C$: take the infimum over all lifts of all points of $C$. If $C=\emptyset$, both sides of the identity are empty.
+
+\ref{c:vol} Fix $z\in G$. If $\Gamma=\{e\}$ there is nothing to prove. Otherwise let $\delta_z=\min_{\gamma\neq e}d_G(z,\gamma z)$, which is positive because the action is free. Choose $0<a$ with $4a<\delta_z$ and put $U_z=B_G(z,a)$. For $u,v\in U_z$ and $\gamma\ne e$,
+\[
+  d_G(u,\gamma v)\ge d_G(z,\gamma z)-d_G(z,u)-d_G(\gamma z,\gamma v)>\delta_z-2a>2a>d_G(u,v),
+\]
+so by \ref{c:dist} $d_X(p(u),p(v))=d_G(u,v)$. Thus $p|_{U_z}$ is an isometry onto the open set $p(U_z)$ with respect to the distances themselves. The translates $\gamma U_z$ are pairwise disjoint, $p^{-1}(p(U_z))=\bigsqcup_\gamma\gamma U_z$, and each translate is mapped isometrically onto $p(U_z)$. The Hausdorff measure of a subset of a metric space depends only on the restricted metric, so for Borel $B\subset p(U_z)$ we get $\Hm^s(p^{-1}B)=N\Hm^s(B)$.
+
+Finitely many sets $p(U_{z_1}),\dots,p(U_{z_k})$ cover the compact space $X_\Gamma$. Applying the local identity to the Borel pieces $B\cap\bigl(p(U_{z_i})\setminus\bigcup_{j<i}p(U_{z_j})\bigr)$ and summing gives the claim for $\Hm^s$, including the value $+\infty$. The statement for $\vol$ is the case $s=16$, by \cite[3.2.46]{Federer}. It also follows directly, since $p$ preserves the Riemannian volume density.
+
+\ref{c:card} Every fibre of $p$ has exactly $N$ points.
+
+\ref{c:hom} $R_w$ commutes with left translations, so it maps $\Gamma$-orbits to $\Gamma$-orbits. It is an isometry of $X_\Gamma$ by \ref{c:dist}. The induced maps act transitively because right translations act transitively on $G$.
+\end{proof}
+
+\begin{proposition}[Transport]\label{prop:transport}
+Let $\Gamma_1,\Gamma_2\subset G$ be finite subgroups, and suppose some isometry $\Psi$ of $G$ satisfies $\Psi(\Gamma_1)=\Gamma_2$ as sets. Put $X_i=\Gamma_i\backslash G$. Then for all $x\in X_1$, $y\in X_2$, $r>0$, $t\ge0$ and $s\ge0$,
+\begin{align*}
+  \vol\bigl(S_{X_1}(x,r)_t\bigr)&=\vol\bigl(S_{X_2}(y,r)_t\bigr), & \Hm^s\bigl(S_{X_1}(x,r)\bigr)&=\Hm^s\bigl(S_{X_2}(y,r)\bigr),\\
+  \#S_{X_1}(x,r)&=\#S_{X_2}(y,r), & \vol B_{X_1}(x,r)&=\vol B_{X_2}(y,r),
+\end{align*}
+and the last identity also holds for closed balls.
+\end{proposition}
+
+\begin{proof}
+Since $\Psi$ is a bijection, $N:=\abs{\Gamma_1}=\abs{\Gamma_2}$. Choose lifts $z$ of $x$ and $w$ of $y$, and let $\Phi=R_w\circ\Psi\circ R_{z^{-1}}$. This is an isometry of $G$ with $\Phi(\Gamma_1z)=\Psi(\Gamma_1)w=\Gamma_2w$, so
+\[
+  d_G\bigl(\Phi(g),\Gamma_2w\bigr)=d_G(g,\Gamma_1z)\qquad(g\in G).
+\]
+By Lemma~\ref{lem:cover}\ref{c:dist},
+\begin{gather*}
+  p_1^{-1}\bigl(S_{X_1}(x,r)\bigr)=\{g:\ d_G(g,\Gamma_1z)=r\}=:E_1,\\
+  p_2^{-1}\bigl(S_{X_2}(y,r)\bigr)=\{g:\ d_G(g,\Gamma_2w)=r\}=:E_2.
+\end{gather*} Hence $\Phi(E_1)=E_2$ and $\Phi((E_1)_t)=(E_2)_t$. Spheres are closed, so Lemma~\ref{lem:cover}\ref{c:tube},\ref{c:vol} gives
+\[
+  \vol\bigl(S_{X_1}(x,r)_t\bigr)=\tfrac1N\vol_G\bigl((E_1)_t\bigr)=\tfrac1N\vol_G\bigl((E_2)_t\bigr)=\vol\bigl(S_{X_2}(y,r)_t\bigr),
+\]
+because $\Phi$ preserves $\vol_G$. The identities for $\Hm^s$ and for balls follow in the same way from $\Phi(E_1)=E_2$, its analogues for sublevel sets, and Lemma~\ref{lem:cover}\ref{c:vol}.
+
+For the cardinalities, Lemma~\ref{lem:cover}\ref{c:card} gives $N\cdot\#S_{X_1}(x,r)=\#E_1=\#E_2=N\cdot\#S_{X_2}(y,r)$. If $E_1$ is finite, divide by $N$. If it is infinite, both spheres are infinite, and $\#S_{X_i}=\#E_i$ because multiplication by a positive integer does not change an infinite cardinal.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:transport} requires neither that $\Psi$ be a homomorphism nor that it descend to a map $X_1\to X_2$. In our application $\Psi=\widetilde T$ does not descend; indeed $X_1$ and $X_2$ are not homeomorphic.
+\end{remark}
+
+\section{Existence of sphere sizes}\label{sec:size}
+
+For a sphere to have a size, the right derivative in Definition~\ref{def:size} must exist and be finite. We prove this at every radius in every complete Riemannian manifold of dimension at least $2$. The essential input is the following classical theorem, due to Kneser \cite{Kneser} and Federer \cite{Federer}.
+
+\begin{theorem}[Kneser--Federer {\cite{Kneser}, \cite[3.2.39]{Federer}}; see also {\cite[Thm.~2.1]{Villa}}]\label{thm:federer}
+Let $1\le m<n$ be integers, and let $E\subset\RR^n$ be a compact set that is the image of a bounded subset of $\RR^m$ under a Lipschitz map. Then
+\[
+  \lim_{t\downarrow0}\frac{\Leb^n(E_t)}{\omega_{n-m}\,t^{\,n-m}}=\Hm^m(E)<\infty,
+\]
+where $\omega_k$ is the volume of the unit ball of $\RR^k$, $E_t$ is the closed $t$-neighbourhood, and $\Hm^m$ is normalised to agree with $\Leb^m$ on $\RR^m$.
+\end{theorem}
+
+The hypothesis is genuinely stronger than countable rectifiability, so we verify it exactly. Two closure properties hold for $m\ge1$.
+\begin{itemize}
+  \item \emph{Finite unions.} A finite union of sets of this form is again of this form. Translate the finitely many bounded domains so that they are pairwise at distance at least $\sigma>0$ in $\RR^m$, and combine the maps. On each domain the combined map has its original Lipschitz constant. For points in different domains, $\abs{F(u)-F(v)}\le\diam E\le(\diam E/\sigma)\abs{u-v}$. So the combined map is Lipschitz, without any extension theorem.
+  \item \emph{Compact subsets.} Every compact subset of such a set is also of this form: restrict the map to the preimage of the subset.
+\end{itemize}
+
+\begin{theorem}\label{thm:size}
+Let $(M,g)$ be a connected complete Riemannian manifold without boundary, of dimension $n\ge2$, with volume $\mu$ and distance $d$. For every $x\in M$ and $r>0$, the sphere $S=S(x,r)$ satisfies $\Hm^{n-1}(S)<\infty$ and $\mu(S)=0$, and
+\[
+  \mu(S_t)=2t\,\Hm^{n-1}(S)+o(t)\qquad(t\downarrow0).
+\]
+In particular $S$ has size $2\Hm^{n-1}(S)$. If $S=\emptyset$, then $\mu(S_t)=0$ for all $t$.
+\end{theorem}
+
+The proof occupies the rest of this section.
+
+\subsection{Spheres are compact images of tangent spheres}
+By the Hopf--Rinow theorem, $\exp_x$ is defined on all of $T_xM$, and any two points are joined by a minimizing geodesic. Let
+\[
+  A_r=\{v\in T_xM:\ \norm v=r,\ d(x,\exp_xv)=r\}.
+\]
+This set is compact, being a closed subset of the tangent sphere of radius $r$. By definition $\exp_x(A_r)\subset S$. Conversely, if $y\in S$ and $\gamma$ is a unit-speed minimizing geodesic from $x$ to $y$, then $r\dot\gamma(0)\in A_r$ and $\exp_x(r\dot\gamma(0))=y$. Hence
+\begin{equation}\label{eq:exp}
+  S(x,r)=\exp_x(A_r).
+\end{equation}
+This holds at every radius. It uses neither injectivity of $\exp_x$ nor any information about conjugate or cut points.
+
+The tangent sphere of radius $r$ is covered by finitely many graph patches. For each coordinate index $i$ and sign $\pm$, the patch where $\pm v_i\ge r/\sqrt n$ is parametrised over a closed disc in $\RR^{n-1}$ of radius $r(1-1/n)^{1/2}<r$. These parametrisations extend smoothly to a neighbourhood of the disc, so they are Lipschitz on it. The map $\exp_x$ is Lipschitz from the closed ball of radius $r+1$ in $T_xM$ into $(M,d)$. Its differential is bounded there, and the image of a straight segment has length at most that bound times the length of the segment. Composing, and restricting each parametrisation to the closed preimage of $A_r$, gives the following.
+
+\begin{lemma}\label{lem:param}
+$S(x,r)=\bigcup_{i=1}^kF_i(Q_i)$, where each $Q_i\subset\RR^{n-1}$ is compact and each $F_i\colon Q_i\to(M,d)$ is Lipschitz. In particular $\Hm^{n-1}(S)<\infty$ and $\mu(S)=\Hm^n(S)=0$.
+\end{lemma}
+
+\subsection{Localisation of Theorem~\ref{thm:federer}}
+Write $m=n-1$, and let $\Hm^m$ be computed from $d$ with Euclidean normalisation. We prove:
+
+\begin{proposition}\label{prop:riem}
+If $E=\bigcup_{i=1}^kF_i(Q_i)\subset M$ with $Q_i\subset\RR^m$ compact and $F_i\colon Q_i\to(M,d)$ Lipschitz, then $\mu(E_t)/2t\to\Hm^m(E)$ as $t\downarrow0$.
+\end{proposition}
+
+Together with Lemma~\ref{lem:param}, this proves Theorem~\ref{thm:size}.
+
+\emph{Charts with small distortion.} Fix $\eta\in(0,\tfrac12)$ and put $a=1-\eta$, $b=1+\eta$. For $p\in M$ choose a chart $\varphi$ around $p$ with $\varphi(p)=0$ and $g_{ij}(p)=\delta_{ij}$. Choose $R>0$ such that the closed coordinate ball $\overline{B}_R$ lies in the chart's image and, on it,
+\begin{equation}\label{eq:norms}
+  a\abs\xi\le\norm\xi_g\le b\abs\xi
+\end{equation}
+for all tangent vectors. Let $V=\varphi^{-1}(B_{R/4})$, an open neighbourhood of $p$. Then
+\begin{equation}\label{eq:bilip}
+  a\abs{\varphi(y)-\varphi(z)}\le d(y,z)\le b\abs{\varphi(y)-\varphi(z)}\qquad(y,z\in V).
+\end{equation}
+The upper bound follows from the straight segment between $\varphi(y)$ and $\varphi(z)$, which lies in $B_{R/4}$. For the lower bound, let $c$ be a piecewise smooth curve from $y$ to $z$.
+\begin{itemize}
+  \item If $c$ stays in $\varphi^{-1}(B_R)$, its length is at least $a\abs{\varphi(y)-\varphi(z)}$ by \eqref{eq:norms}.
+  \item Otherwise, before it first leaves $\varphi^{-1}(B_R)$ it has coordinate length at least $3R/4$, hence length at least $3aR/4$. This exceeds $a\cdot R/2\ge a\abs{\varphi(y)-\varphi(z)}$.
+\end{itemize}
+In these coordinates, the density of $\mu$ with respect to Lebesgue measure is $\sqrt{\det(g_{ij})}\in[a^n,b^n]$, because all eigenvalues of $(g_{ij})$ lie in $[a^2,b^2]$.
+
+\emph{The local estimate.} Let $C\subset E$ be compact with $C\subset V$. We claim that
+\begin{equation}\label{eq:loc}
+  (a/b)^n\,\Hm^m(C)\le\liminf_{t\downarrow0}\frac{\mu(C_t)}{2t}\le\limsup_{t\downarrow0}\frac{\mu(C_t)}{2t}\le(b/a)^n\,\Hm^m(C).
+\end{equation}
+
+First, $\varphi(C)$ satisfies the hypothesis of Theorem~\ref{thm:federer}. Put $Q_i'=Q_i\cap F_i^{-1}(C)$, which is compact. Since $F_i(Q_i')\subset C\subset V$, and $\varphi$ is $a^{-1}$-Lipschitz on $V$ by \eqref{eq:bilip}, each $\varphi\circ F_i|_{Q_i'}$ is Lipschitz. Moreover $\varphi(C)=\bigcup_i\varphi F_i(Q_i')$, and finite unions are allowed since $m\ge1$.
+
+Next, $C$ has positive distance to $M\setminus V$, and $\varphi(C)$ has positive distance to $\RR^n\setminus B_{R/4}$. Hence for all sufficiently small $t>0$,
+\[
+  C_t\subset V,\qquad \varphi(C)_{t/a}\subset B_{R/4}.
+\]
+For such $t$, \eqref{eq:bilip} and the compactness of $C$ give
+\[
+  \varphi(C)_{t/b}\subset\varphi(C_t)\subset\varphi(C)_{t/a}.
+\]
+For the first inclusion, a point of $B_{R/4}$ within $t/b$ of $\varphi(c)$ is the image of a point of $V$ within $t$ of $c$. For the second, a point of $C_t$ lies in $V$ and has a nearest point $c\in C$ at distance at most $t$.
+
+Using the density bounds,
+\[
+  a^n\Leb^n\bigl(\varphi(C)_{t/b}\bigr)\le\mu(C_t)\le b^n\Leb^n\bigl(\varphi(C)_{t/a}\bigr).
+\]
+Since $\omega_1=2$, Theorem~\ref{thm:federer} gives
+\[
+  \frac{a^n}{b}\Hm^m(\varphi(C))\le\liminf\frac{\mu(C_t)}{2t}\le\limsup\frac{\mu(C_t)}{2t}\le\frac{b^n}{a}\Hm^m(\varphi(C)).
+\]
+Finally, $a^m\Hm^m(\varphi(C))\le\Hm^m(C)\le b^m\Hm^m(\varphi(C))$ by \eqref{eq:bilip}. Since $m+1=n$, this gives \eqref{eq:loc}.
+
+\emph{Globalisation.} Let $\lambda$ be the restriction of $\Hm^m$ to $E$, a finite Borel measure. For each point $p\in E$ choose an open metric ball $U$ centred at $p$ such that $\overline U$ is compact and contained in a set $V$ as above, and such that $\lambda(\partial U)=0$. The second condition can be met because spheres of distinct radii about $p$ are disjoint, so only countably many radii carry positive $\lambda$-mass. By compactness, finitely many such balls $U_1,\dots,U_k$ cover $E$. Define the compact sets
+\[
+  C_i=E\cap\overline{U_i}\setminus\textstyle\bigcup_{j<i}U_j.
+\]
+They cover $E$. For $i<j$ we have $C_i\cap C_j\subset\partial U_i$, so $\sum_i\lambda(C_i)=\lambda(E)$.
+
+For the upper bound, $E_t=\bigcup_i(C_i)_t$, so $\mu(E_t)\le\sum_i\mu((C_i)_t)$. Then \eqref{eq:loc} gives
+\[
+  \limsup\mu(E_t)/2t\le(b/a)^n\Hm^m(E).
+\]
+
+For the lower bound, let $\varepsilon>0$. The Borel sets $O_i=C_i\setminus\bigcup_j\partial U_j$ are pairwise disjoint, and $\lambda(O_i)=\lambda(C_i)$. Every finite Borel measure on a compact metric space is inner regular by compact sets. So there are compact sets $D_i\subset O_i$ with $\sum_i\lambda(D_i)\ge\lambda(E)-\varepsilon$. Finitely many pairwise disjoint compact sets have positive mutual distances, so the sets $(D_i)_t$ are pairwise disjoint for small $t$. Applying \eqref{eq:loc} to each $D_i$ gives
+\[
+  \liminf\mu(E_t)/2t\ge(a/b)^n\bigl(\Hm^m(E)-\varepsilon\bigr).
+\]
+Let $\varepsilon\to0$ and then $\eta\to0$. This proves Proposition~\ref{prop:riem}.
+
+\emph{Proof of Theorem~\ref{thm:size}.} By Lemma~\ref{lem:param} and Proposition~\ref{prop:riem}, $\mu(S_t)/2t\to\Hm^{n-1}(S)$. Moreover $\mu(S)=0$, and $\mu(S_t)<\infty$ because $S_t$ is closed and bounded, hence compact by Hopf--Rinow. Thus $(\mu(S_t)-\mu(S_0))/t\to2\Hm^{n-1}(S)$. If $S=\emptyset$, then $S_t=\emptyset$ for all $t$. \qed
+
+\begin{remark}\label{rem:annulus}
+The tube $S_t$ need not equal the radial annulus $\{y:\abs{d(x,y)-r}\le t\}$. For example, in the product $S^2\times S^2$ of unit spheres, the sphere of radius $\pi\sqrt2$ about a pair of north poles is a single point, the pair of south poles. Its $t$-neighbourhood is strictly smaller than the annulus for small $t$; in this example both have volume $O(t^4)$. The coarea formula relates annuli to sphere measures at almost every radius, which does not give existence of the size at every radius. Theorem~\ref{thm:size} does not use annuli.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Let $G_1=\SU(3)$ with the bi-invariant metric given by $\langle U,V\rangle=-\tr(UV)$ on $\su(3)$, and let $G=G_1\times G_1$ carry the product metric. The form $-\tr(UV)$ is real, symmetric and positive definite on traceless skew-Hermitian matrices, and it is $\operatorname{Ad}$-invariant by cyclicity of the trace.
+
+$\SU(3)$ is compact, connected and of dimension $8$. It is simply connected: it acts transitively on the unit sphere $S^5\subset\CC^3$ with stabiliser $\SU(2)\cong S^3$, and the homotopy exact sequence of this fibre bundle \cite[Thm.~4.41, Prop.~4.48]{Hatcher} gives $\pi_1(\SU(3))\cong\pi_1(S^5)=0$. Hence $G$ is a compact, connected, simply connected, real-analytic Riemannian manifold of dimension $16$.
+
+Let $\tH,\tK\subset G$ be the images of the groups $H,K$ of \eqref{eq:HK} under the inclusion $P\times P\subset G$, and put
+\[
+  X=\tH\backslash G,\qquad Y=\tK\backslash G.
+\]
+By Section~\ref{sec:transport}, $X$ and $Y$ are compact, connected, homogeneous Riemannian $16$-manifolds without boundary. Left translations are real-analytic, so the quotients inherit real-analytic structures and metrics. Being compact, they are complete.
+
+\emph{Part \ref{m:tube}.} The partial inversion $\widetilde T$ is an isometry of $G$ that restricts to $T$ on $P\times P$, so $\widetilde T(\tH)=\tK$. Proposition~\ref{prop:transport} with $\Psi=\widetilde T$ gives \ref{m:tube}.
+
+\emph{Part \ref{m:size}.} Apply Theorem~\ref{thm:size} to $X$ and to $Y$. The sizes agree by \ref{m:tube}, since the functions $t\mapsto\vol(S_X(x,r)_t)$ and $t\mapsto\vol(S_Y(y,r)_t)$ coincide.
+
+\emph{Part \ref{m:pi1}.} Since $G$ is simply connected and $\tH$ acts freely, $G\to X$ is a universal covering with deck group $\tH\cong H$, so $\pi_1(X)\cong H$ \cite[Prop.~1.40]{Hatcher}. Likewise $\pi_1(Y)\cong K$. These groups are not isomorphic by Proposition~\ref{prop:noniso}. A homotopy equivalence induces an isomorphism of fundamental groups. \qed
+
+\needspace{16\baselineskip}
+\subsection{Exceptional radii}
+The argument treats all radii uniformly. For the reader's convenience we list the cases that might seem delicate.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}L@{}}
+\toprule
+Case & Why it is covered\\
+\midrule
+Regular radii & Theorem~\ref{thm:size} and Proposition~\ref{prop:transport}.\\
+Conjugate and cut points; several minimizing geodesics & \eqref{eq:exp} uses all minimizing initial vectors and no invertibility of $\exp_x$.\\
+Several elements of $\tH$ realising $d_G(g,\tH z)$ & The lifted sphere $E_1$ is a level set of a finite minimum. No disjointness of parametrisations is assumed.\\
+The diameter, $r=\diam X$ & Theorem~\ref{thm:size} applies. The sphere is nonempty by compactness and homogeneity, may be lower-dimensional, and has size $2\Hm^{15}(S)\ge0$.\\
+Discrete spheres & A compact discrete set is finite, so its tube volume is $O(t^{16})$ and its size is $0$. Cardinalities agree by Proposition~\ref{prop:transport}.\\
+Empty spheres, $r>\diam X$ & $S_t=\emptyset$ for all $t$, so the size is $0$. By \ref{m:tube}, $S_X(x,r)$ is empty if and only if $S_Y(y,r)$ is, so $\diam X=\diam Y$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The formal statement}\label{sec:formalstatement}
+The formal proposition \texttt{OMA.S\_mo\_65279.main} \cite{OMA} quantifies over nonempty, second-countable metric spaces $X,Y$ with Borel $\sigma$-algebras and charts modelled on $\RR^{n_1},\RR^{n_2}$, whose metric is intrinsic: the distance between two points is the infimum of the lengths of continuous curves joining them. Volume is the Euclidean-normalised $n_i$-dimensional Hausdorff measure. The hypothesis is the existence of a map $f\colon X\to Y$ such that, for all $x$ and $r>0$:
+\begin{itemize}
+  \item the volume functions $t\mapsto V(t)$ of $S_X(x,r)$ and of $S_Y(f(x),r)$ are finite at $0$ and for small $t\ge0$, and have a common right derivative at $0$;
+  \item if one of the spheres is discrete, the two have the same cardinality.
+\end{itemize}
+The conclusion is the existence of an isometric bijection $X\to Y$.
+
+The manifolds of Theorem~\ref{thm:main} satisfy all hypotheses with $n_1=n_2=16$:
+\begin{itemize}
+  \item Riemannian distances are intrinsic \cite{BBI}.
+  \item The normalised Hausdorff measure is the Riemannian volume \cite[3.2.46]{Federer}.
+  \item Every $f$ satisfies the hypothesis by Theorem~\ref{thm:main}\ref{m:tube},\ref{m:size}.
+\end{itemize}
+Since $X$ and $Y$ are not isometric, the formal proposition is false even for compact homogeneous Riemannian manifolds.
+
+\section{Formal verification}\label{sec:lean}
+The formal version of the question, \texttt{OMA.S\_mo\_65279.main} \cite{OMA}, has been refuted in Lean~4 using the manifolds of Theorem~\ref{thm:main}. This section states what has been checked and what has not. A refutation of the same formal statement already exists \cite{OMAproof}. It uses the punctured plane (Section~\ref{sec:prior}). The novelty of ours is that the spaces are compact, homogeneous and complete Riemannian manifolds.
+
+\subsection{The formal target}
+Let \texttt{Statement} denote the proposition stated by \texttt{OMA.S\_mo\_65279.main}. Our file \texttt{Official.lean} reproduces the upstream statement file \cite{OMA} with three changes:
+\begin{itemize}
+  \item \texttt{theorem main :} becomes \texttt{def Statement : Prop :=};
+  \item the proof placeholder \texttt{by sorry} is removed;
+  \item one docstring differs.
+\end{itemize}
+The imports and the definitions \texttt{IsIntrinsic}, \texttt{metricVolume} and \texttt{HasSphereProfile} are character-identical. We checked this by a textual comparison with the upstream file at its latest revision, commit \path{a76257af31daa8d73bd20306ad2975c3152e8e64}. We did not compile a definitional-equality check against the upstream module, which contains a \texttt{sorry}. The main theorem is
+\begin{center}
+\texttt{theorem Homometry.R5.disproof : \textlnot\ OMA.S\_mo\_65279.Statement}
+\end{center}
+
+\subsection{Environment and audit}
+The development is built on top of the TauCeti library \cite{TauCeti}, with the following pins:
+\begin{itemize}
+  \item TauCeti commit \path{70fb755e0776a053b84cda67f170d87bb5b361d8};
+  \item Lean \texttt{v4.37.0-rc2};
+  \item Mathlib commit \path{a7bad5ae42e320dcf36ebf887120108d5239c727};
+  \item all further pins as recorded in the accompanying \texttt{lake-manifest.json}.
+\end{itemize}
+The only change to TauCeti is one added \texttt{lean\_lib} entry in its lakefile. The command \texttt{lake build Homometry.R5.A.Disproof} completed successfully. \texttt{\#print axioms} reports \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for \texttt{Homometry.R5.disproof} and for each of its principal components listed below; in particular \texttt{sorryAx} does not occur. As a supplementary check, a textual search of the sources finds no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern} or \texttt{axiom} declarations. The build was run on a rented machine that no longer exists, and the logs were recorded at the time. An independent rebuild from the release package is part of the release checklist.
+
+\needspace{14\baselineskip}
+\subsection{Correspondence between the paper and the formal proof}
+In the table, ``verified'' means that the exact statement in the right-hand column has been proved in Lean. ``Informal'' means that only the proof in this paper is available.
+
+\medskip
+\noindent
+{\small\sloppy%
+\renewcommand{\arraystretch}{1.2}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Paper & Lean & Status\\
+\midrule
+\endhead
+$\abs H=\abs K=147$, $T(H)=K$, $H\not\cong K$ (Sec.~\ref{sec:groups}) & \texttt{card\_Hs}, \texttt{card\_Ks}, \texttt{T\_image}, \texttt{not\_iso} (via Remark~\ref{rem:count}) & verified\\
+$P\hookrightarrow\SU(3)$ & \texttt{rho\_injective} & verified\\
+Proposition~\ref{prop:transport}, lifted level & \texttt{Homometry.main}: lifted spheres, tubes, balls, $\Hm^s$ for all $s$, cardinalities, for any metric group with isometric left and right multiplication & verified\\
+Proposition~\ref{prop:transport}, quotient level & Not stated as one theorem. The ingredients \texttt{preimage\_cthickening\_sphere} and \texttt{measure\_transfer} are verified & informal\\
+Riemannian metric on $G$; Lemma~\ref{lem:inv}; $\widetilde T$ isometry & \texttt{isIntrinsic\_G}, \texttt{partialInvG}, bi-invariance instances & verified\\
+$X,Y$ intrinsic, charts in $\RR^{16}$ & \texttt{isIntrinsic\_quotient}, \texttt{quotientChartedSpace}, \texttt{finrank\_H3H3} & verified\\
+Lemma~\ref{lem:cover}\ref{c:tube},\ref{c:vol} & \texttt{preimage\_cthickening\_sphere}, \texttt{measure\_transfer} (for the normalised volume of \cite{OMA}) & verified\\
+Lemma~\ref{lem:param} for lifted spheres & \texttt{liftedSphereParam16}: every lifted sphere, any centre, any $r>0$, is a finite union of smooth images of compact subsets of $\RR^{15}$ & verified\\
+Theorem~\ref{thm:c1}, $m=n-1$ & \texttt{euclideanTubeLemma} & verified\\
+Theorem~\ref{thm:c1}, $m<n-1$ & -- & informal\\
+Theorem~\ref{thm:size}, compact $16$-manifolds, the sets of Lemma~\ref{lem:param} & \texttt{riemannianTubeDeriv}: existence of the derivative (value not identified with $2\Hm^{15}$) & verified\\
+Theorem~\ref{thm:size}, general complete $M$; size $=2\Hm^{n-1}(S)$ & -- & informal\\
+Normalised Hausdorff measure is the Riemannian volume & \texttt{metricVolume\_eq} & verified\\
+Theorem~\ref{thm:main}\ref{m:size} and common sizes & \texttt{HasSphereProfile 16} with a common value, for every centre $x\in X$, the base point of $Y$, and every $r>0$ & verified\\
+Theorem~\ref{thm:main}\ref{m:tube}: equal tube volumes for all $t$, $\Hm^s$, balls & -- & informal\\
+Equal cardinalities of discrete spheres & \texttt{discrete\_sphere\_card\_eq} & verified\\
+$X$, $Y$ not homeomorphic & \texttt{Final.not\_homeomorph} & verified\\
+$X$, $Y$ not homotopy equivalent; real-analytic & -- & informal\\
+Negation of the formal statement & \texttt{Homometry.R5.disproof} & verified\\
+\bottomrule
+\end{tabularx}
+}
+\medskip
+
+Two files of the development (\texttt{R5/D/Vendor/}) are copies, with minor syntactic changes, of files from an open pull request to TauCeti \cite{TauCeti}, licensed under Apache-2.0. The disproof does not import them.
+
+
+\appendix
+\section{An elementary proof of Theorem~\ref{thm:federer} for \texorpdfstring{$C^1$}{C1} images}\label{app:euclid}
+
+The proof of Theorem~\ref{thm:size} needs Theorem~\ref{thm:federer} only for sets of a special form. Lemma~\ref{lem:param} produces Lipschitz images of compact sets, and in the proof of Proposition~\ref{prop:riem} these are composed with charts. For the exponential map these parametrisations are restrictions of smooth maps defined on open sets. This appendix proves Theorem~\ref{thm:federer} for such sets from first principles, without the general theory of rectifiable sets. The case $m=n-1$ has been formalised (Section~\ref{sec:lean}).
+
+\subsection{Setting and statement}
+Fix integers $1\le m<n$ and put $q=n-m$. We write $\Vol$ for Lebesgue measure on $\RR^n$, $S_r$ for the closed $r$-neighbourhood of $S\subset\RR^n$, and $\Hm^m$ for the Euclidean-normalised Hausdorff measure. Thus
+\[
+  \Hm^m(S)=\lim_{\delta\downarrow0}\Hm^m_\delta(S),\qquad \Hm^m_\delta(S)=\inf\Bigl\{\sum_k\omega_m\bigl(\tfrac{\diam B_k}{2}\bigr)^m:\ S\subset\bigcup_kB_k,\ \diam B_k\le\delta\Bigr\}.
+\]
+Call a compact set $E\subset\RR^n$ \emph{good} if every compact $S\subset E$ satisfies $\Hm^m(S)<\infty$ and
+\begin{equation}\label{eq:good}
+  \lim_{r\downarrow0}\frac{\Vol(S_r)}{\omega_q r^q}=\Hm^m(S).
+\end{equation}
+
+\begin{theorem}\label{thm:c1}
+Let $U_1,\dots,U_k\subset\RR^m$ be open, $f_i\colon U_i\to\RR^n$ of class $C^1$, and $K_i\subset U_i$ compact. Then $\bigcup_if_i(K_i)$ is good.
+\end{theorem}
+
+For the rest of this appendix, $U\subset\RR^m$ is open, $f\colon U\to\RR^n$ is $C^1$, and $K\subset U$ is compact. Let
+\[
+  \sigma(x)=\min_{\abs v=1}\abs{Df(x)v}
+\]
+be the smallest singular value of $Df(x)$. It is continuous, since $\abs{\sigma(x)-\sigma(y)}\le\norm{Df(x)-Df(y)}$.
+
+\subsection{Preliminaries}
+
+\begin{lemma}\label{lem:A-fin}
+$\Hm^m(f(K))<\infty$. If $K'\subset K$ is compact, then $f(K')$ is compact and $f(K')=f(K\cap f^{-1}(f(K')))$.
+\end{lemma}
+
+\begin{proof}
+Choose $\rho>0$ such that the closed $\rho$-neighbourhood $K^\rho$ of $K$ in $\RR^m$ is contained in $U$. Let $L$ bound $\norm{Df}$ on $K^\rho$. Then $f$ is $L$-Lipschitz on each ball $\overline B(x,\rho)$, $x\in K$, by the mean value inequality on convex sets. Finitely many such balls cover $K$, so $\Hm^m(f(K))\le\sum L^m\Hm^m(K\cap\overline B(x_j,\rho))<\infty$. The second statement is clear.
+\end{proof}
+
+\begin{lemma}\label{lem:A-cpt}
+A compact set $E$ is good as soon as \eqref{eq:good} and $\Hm^m(S)<\infty$ hold for every set $S$ of the form $f(K')$ with $K'\subset K$ compact, provided $E=f(K)$.
+\end{lemma}
+
+\begin{proof}
+Every compact $S\subset f(K)$ equals $f(K\cap f^{-1}(S))$, and $K\cap f^{-1}(S)$ is compact.
+\end{proof}
+
+Hence, to prove that $f(K)$ is good, it suffices to prove $\Vol(f(K)_r)/\omega_qr^q\to\Hm^m(f(K))$ for \emph{every} compact $K\subset U$.
+
+\subsection{Near-critical points}
+
+Fix $\rho>0$ with $K^\rho\subset U$, let $L\ge1$ bound $\norm{Df}$ on $K^\rho$, and let $R\ge1$ satisfy $K\subset\overline B(0,R)$. For $\eta\in(0,1]$ put
+\[
+  K_\eta=\{x\in K:\ \sigma(x)\le\eta\},\qquad C_0=\omega_n3^n(1+4R)^m(1+L)^{m-1}.
+\]
+
+\begin{lemma}[Near-critical estimate]\label{lem:A-nc}
+For every $\eta\in(0,1]$ there is $r_0(\eta)>0$ such that $\Vol\bigl(f(K_\eta)_r\bigr)\le C_0\,\eta\,r^q$ for $0<r\le r_0(\eta)$.
+\end{lemma}
+
+The constant $C_0$ does not depend on $\eta$. The threshold $r_0(\eta)$ does, and this is harmless because $r\to0$ is taken first.
+
+\begin{proof}
+By uniform continuity of $Df$ on $K^\rho$ there is $h_0\in(0,\rho]$ with $\norm{Df(w)-Df(x)}\le\eta$ whenever $x\in K$ and $\abs{w-x}\le h_0$. For such $x$ and $z$, the segment $[x,z]$ lies in $K^\rho$, and the mean value inequality applied to $f-Df(x)$ gives
+\begin{equation}\label{eq:taylor}
+  \abs{f(z)-f(x)-Df(x)(z-x)}\le\eta\abs{z-x}.
+\end{equation}
+Let $r_0=\min(\eta,2\eta h_0)$, fix $0<r\le r_0$, and put $h=r/(2\eta)\le h_0$. We may assume $K_\eta\neq\emptyset$.
+
+\emph{First net.} Let $\{x_1,\dots,x_N\}$ be a maximal $h$-separated subset of $K_\eta$. The open balls $B(x_i,h/2)$ are disjoint and contained in $B(0,R+h/2)$, so
+\[
+  N\le(1+2R/h)^m=(1+4R\eta/r)^m.
+\]
+By maximality, $K_\eta\subset\bigcup_i\overline B(x_i,h)$.
+
+\emph{Projection.} For each $i$ choose a unit vector $v_i$ with $\abs{Df(x_i)v_i}=\sigma(x_i)\le\eta$. For $z\in\overline B(x_i,h)$ write $z-x_i=w+sv_i$ with $w\perp v_i$. Then $\abs w,\abs s\le h$, and by \eqref{eq:taylor}
+\[
+  \abs{f(z)-f(x_i)-Df(x_i)w}\le\eta h+\abs s\,\abs{Df(x_i)v_i}\le2\eta h=r.
+\]
+
+\emph{Second net.} The closed $h$-ball of the $(m-1)$-dimensional space $v_i^\perp$ is covered by $M\le(1+2hL/r)^{m-1}=(1+L/\eta)^{m-1}$ closed balls $\overline B(u_{ij},r/L)$. To see this, take a maximal $r/L$-separated subset and compare volumes as before. If $m=1$, then $v_i^\perp=0$ and $M=1$. If $\abs{w-u_{ij}}\le r/L$, then $\abs{Df(x_i)(w-u_{ij})}\le r$, so
+\[
+  f(z)\in\overline B\bigl(f(x_i)+Df(x_i)u_{ij},\,2r\bigr).
+\]
+
+\emph{Conclusion.} Hence $f(K_\eta)$ is covered by at most $NM$ closed balls of radius $2r$, and $f(K_\eta)_r$ by the concentric balls of radius $3r$. Since $r\le\eta$, we have $1+4R\eta/r\le(\eta/r)(1+4R)$ and $1+L/\eta\le(1+L)/\eta$. Therefore
+\[
+  \Vol\bigl(f(K_\eta)_r\bigr)\le NM\,\omega_n(3r)^n\le\omega_n3^n(1+4R)^m(1+L)^{m-1}\,\eta^m r^{-m}\,\eta^{-(m-1)}\,r^n=C_0\,\eta\,r^q.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[The critical image is null]\label{lem:A-null}
+Let $Z=\{x\in K:\sigma(x)=0\}$. Then $\Hm^m(f(Z))=0$.
+\end{lemma}
+
+\begin{proof}
+Put $E_0=f(Z)$, a compact set; we may assume $E_0\neq\emptyset$. Since $E_0\subset f(K_\eta)$ for every $\eta$, Lemma~\ref{lem:A-nc} gives $\limsup_{r\downarrow0}\Vol((E_0)_r)/r^q\le C_0\eta$ for every $\eta$, hence $\Vol((E_0)_r)/r^q\to0$.
+
+Let $\{y_1,\dots,y_{N_r}\}$ be a maximal $r$-separated subset of $E_0$. The open balls $B(y_j,r/2)$ are disjoint and contained in $(E_0)_{r/2}$, so $N_r\,\omega_n(r/2)^n\le\Vol((E_0)_{r/2})$. The closed balls $\overline B(y_j,r)$ cover $E_0$ and have diameter at most $2r$. Hence
+\[
+  \Hm^m_{2r}(E_0)\le N_r\,\omega_m r^m\le\frac{\omega_m2^n}{\omega_n}\cdot\frac{\Vol((E_0)_{r/2})}{r^q}\longrightarrow0.
+\]
+Since $\Hm^m(E_0)=\lim_{r\downarrow0}\Hm^m_{2r}(E_0)$, the claim follows.
+\end{proof}
+
+\subsection{Graphs}
+
+Let $W\subset\RR^n$ be an $m$-dimensional linear subspace, with orthogonal projections $\pi$ onto $W$ and $\pi^\perp$ onto $W^\perp$. Identify $\RR^n=W\times W^\perp$ isometrically, so that $\Vol=\Leb_W\otimes\Leb_{W^\perp}$.
+
+\begin{lemma}[Graph squeeze]\label{lem:A-graph}
+Let $S\subset\RR^n$ be compact, and suppose that $\pi|_S$ is injective and that the map $g\colon P\to W^\perp$, $g(\pi(y))=\pi^\perp(y)$, defined on $P=\pi(S)$, is $\delta$-Lipschitz. Then for all $r>0$,
+\begin{gather*}
+  \omega_qr^q\,\Leb_W(P)\le\Vol(S_r)\le\omega_q(1+2\delta)^qr^q\,\Leb_W(P_r),\\
+  \Leb_W(P)\le\Hm^m(S)\le(1+\delta^2)^{m/2}\Leb_W(P).
+\end{gather*}
+Consequently
+\[
+  (1+\delta^2)^{-m/2}\Hm^m(S)\le\liminf_{r\downarrow0}\frac{\Vol(S_r)}{\omega_qr^q}\le\limsup_{r\downarrow0}\frac{\Vol(S_r)}{\omega_qr^q}\le(1+2\delta)^q\Hm^m(S).
+\]
+\end{lemma}
+
+\begin{proof}
+The set $S_r$ is closed, so Fubini's theorem applies, and we estimate its fibres $\{y'\in W^\perp:(x,y')\in S_r\}$ over points $x\in W$.
+
+\emph{Lower bound.} For $p\in P$, the fibre over $p$ contains the closed ball of radius $r$ about $g(p)$.
+
+\emph{Upper bound.} If $(x,y')\in S_r$, there is $p\in P$ with $\abs{x-p}\le r$ and $\abs{y'-g(p)}\le r$. So the fibre over $x$ is empty unless $x\in P_r$. For $x\in P_r$, fix $p_0\in P$ with $\abs{x-p_0}\le r$. For any $(x,y')\in S_r$ and $p$ as above, $\abs{p-p_0}\le2r$, so
+\[
+  \abs{y'-g(p_0)}\le\abs{y'-g(p)}+\abs{g(p)-g(p_0)}\le(1+2\delta)r.
+\]
+Thus the fibre lies in a ball of radius $(1+2\delta)r$. No measurable choice of $p_0$ is needed.
+
+\emph{Hausdorff measure.} The projection $\pi$ is $1$-Lipschitz from $S$ onto $P$, and $p\mapsto p+g(p)$ is $(1+\delta^2)^{1/2}$-Lipschitz from $P$ onto $S$. On $W$, $\Hm^m=\Leb_W$.
+
+\emph{Limits.} Finally, $\Leb_W(P_r)\downarrow\Leb_W(P)$ as $r\downarrow0$, since $P$ is compact.
+\end{proof}
+
+\begin{lemma}[Regular patches]\label{lem:A-patch}
+Let $x_0\in U$ with $c=\sigma(x_0)>0$, and let $\delta\in(0,1]$. There is $\rho>0$ with $\overline B(x_0,\rho)\subset U$ such that:
+\begin{itemize}
+  \item $\sigma\ge c/2$ on $\overline B(x_0,\rho)$;
+  \item $f$ is injective on $\overline B(x_0,\rho)$;
+  \item for every compact $Q\subset\overline B(x_0,\rho)$, the set $f(Q)$ satisfies the hypotheses of Lemma~\ref{lem:A-graph} with $W=Df(x_0)(\RR^m)$ and constant $\delta$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Let $\Lambda=Df(x_0)$. Then $W=\Lambda(\RR^m)$ has dimension $m$, and $\abs{\Lambda v}\ge c\abs v$. Choose $e=c\delta/(2+\delta)$, so that $e\le c/2$ and $e/(c-e)\le\delta$. Choose $\rho$ with $\norm{Df-\Lambda}\le e$ on $\overline B(x_0,\rho)\subset U$; then $\sigma\ge c-e\ge c/2$ there.
+
+For $y,z$ in the ball, the mean value inequality gives $f(z)-f(y)=\Lambda(z-y)+\varepsilon$ with $\abs\varepsilon\le e\abs{z-y}$. Since $\Lambda(z-y)\in W$,
+\[
+  \abs{\pi(f(z)-f(y))}\ge(c-e)\abs{z-y},\qquad \abs{\pi^\perp(f(z)-f(y))}=\abs{\pi^\perp\varepsilon}\le e\abs{z-y}.
+\]
+Hence $\pi\circ f$ is injective on the ball, and so is $f$. Moreover
+\[
+  \abs{\pi^\perp(f(z)-f(y))}\le\frac{e}{c-e}\,\abs{\pi(f(z)-f(y))}\le\delta\,\abs{\pi(f(z)-f(y))},
+\]
+which is the $\delta$-Lipschitz property of the graph map on $\pi(f(Q))$.
+\end{proof}
+
+\begin{lemma}[Exact limit on a patch]\label{lem:A-exact}
+Let $x_0$ and $\rho$ be as in Lemma~\ref{lem:A-patch}, for some $\delta_0\in(0,1]$. Then for every compact $Q\subset\overline B(x_0,\rho)$,
+\[
+  \Vol(f(Q)_r)/\omega_qr^q\to\Hm^m(f(Q)).
+\]
+\end{lemma}
+
+\begin{proof}
+The map $f$ restricted to $Q$ is a continuous injection of a compact space, hence a homeomorphism onto $f(Q)$. So $\lambda(B)=\Hm^m(f(B\cap Q))$ is a finite Borel measure on $\RR^m$, finite by Lemma~\ref{lem:A-fin}.
+
+Fix $\delta\in(0,1]$. For each $x\in Q$ we have $\sigma(x)\ge c/2>0$. Let $\rho_x$ be given by Lemma~\ref{lem:A-patch} at $x$ with this $\delta$, and choose $s_x\in(0,\rho_x)$ with $\lambda(\partial B(x,s_x))=0$; this excludes only countably many radii. By compactness, $Q\subset\bigcup_{j=1}^kB(x_j,s_j)$ for finitely many $x_j\in Q$, with $s_j=s_{x_j}$. Put
+\[
+  Q_j=Q\cap\overline B(x_j,s_j)\setminus\textstyle\bigcup_{i<j}B(x_i,s_i).
+\]
+These sets are compact and cover $Q$. For $i<j$, $Q_i\cap Q_j\subset\partial B(x_i,s_i)$, so $\sum_j\lambda(Q_j)=\lambda(Q)$. Each $f(Q_j)$ satisfies Lemma~\ref{lem:A-graph} with constant $\delta$.
+
+\emph{Upper bound.} From $f(Q)_r=\bigcup_jf(Q_j)_r$ and Lemma~\ref{lem:A-graph},
+\[
+  \limsup_{r\downarrow0}\frac{\Vol(f(Q)_r)}{\omega_qr^q}\le(1+2\delta)^q\sum_j\Hm^m(f(Q_j))=(1+2\delta)^q\Hm^m(f(Q)).
+\]
+
+\emph{Lower bound.} Let $\varepsilon>0$. The Borel sets $O_j=Q_j\setminus\bigcup_i\partial B(x_i,s_i)$ are pairwise disjoint, and $\lambda(O_j)=\lambda(Q_j)$. By inner regularity there are compact sets $D_j\subset O_j$ with $\sum_j\lambda(D_j)\ge\lambda(Q)-\varepsilon$. By injectivity, the compact sets $f(D_j)$ are pairwise disjoint, so their $r$-neighbourhoods are disjoint for small $r$. Each $f(D_j)$ satisfies Lemma~\ref{lem:A-graph}, hence
+\[
+  \liminf_{r\downarrow0}\frac{\Vol(f(Q)_r)}{\omega_qr^q}\ge(1+\delta^2)^{-m/2}\sum_j\Hm^m(f(D_j))\ge(1+\delta^2)^{-m/2}\bigl(\Hm^m(f(Q))-\varepsilon\bigr).
+\]
+Let $\varepsilon\to0$ and then $\delta\to0$.
+\end{proof}
+
+\subsection{Unions and assembly}
+
+\begin{lemma}[Unions]\label{lem:A-union}
+If compact sets $A,B\subset\RR^n$ are good, then $A\cup B$ is good.
+\end{lemma}
+
+\begin{proof}
+Let $S\subset A\cup B$ be compact, and put $S_A=S\cap A$, $S_B=S\cap B$ and $S_{AB}=S\cap A\cap B$. All three are compact, $S_A$ and $S_{AB}$ are subsets of $A$, and $S_B$ is a subset of $B$. Hence all three satisfy \eqref{eq:good}, and $\Hm^m(S)\le\Hm^m(S_A)+\Hm^m(S_B)<\infty$.
+
+\emph{Upper bound.} We have $S_r=(S_A)_r\cup(S_B)_r$ and $(S_{AB})_r\subset(S_A)_r\cap(S_B)_r$. Therefore
+\[
+  \Vol(S_r)=\Vol((S_A)_r)+\Vol((S_B)_r)-\Vol\bigl((S_A)_r\cap(S_B)_r\bigr)\le\Vol((S_A)_r)+\Vol((S_B)_r)-\Vol((S_{AB})_r).
+\]
+Dividing by $\omega_qr^q$ and letting $r\to0$ gives
+\[
+  \limsup\le\Hm^m(S_A)+\Hm^m(S_B)-\Hm^m(S_{AB})=\Hm^m(S).
+\]
+
+\emph{Lower bound.} Let $\varepsilon>0$. The finite Borel measure $\Hm^m$ restricted to $S$ is inner regular, so there are compact sets $D_1\subset S_A$ and $D_2\subset S_B\setminus S_A$ with $\Hm^m(D_1)+\Hm^m(D_2)\ge\Hm^m(S)-\varepsilon$. They are disjoint, so their $r$-neighbourhoods are disjoint for small $r$. Moreover $D_1$ is a compact subset of $A$ and $D_2$ a compact subset of $B$. Hence
+\[
+  \liminf\Vol(S_r)/\omega_qr^q\ge\Hm^m(D_1)+\Hm^m(D_2)\ge\Hm^m(S)-\varepsilon.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c1}]
+By Lemma~\ref{lem:A-union} it suffices to show that $f(K)$ is good for a single $C^1$ map $f\colon U\to\RR^n$ and compact $K\subset U$. By Lemmas~\ref{lem:A-fin} and~\ref{lem:A-cpt} it suffices to prove $\Vol(f(K)_r)/\omega_qr^q\to\Hm^m(f(K))$ for every compact $K\subset U$.
+
+Fix $\eta\in(0,1]$ and let $R_\eta=\{x\in K:\sigma(x)\ge\eta\}$, a compact set. Each $x\in R_\eta$ has a radius $\rho_x$ given by Lemma~\ref{lem:A-patch} with $\delta=1$. Finitely many balls $B(x_j,\rho_{x_j})$ cover $R_\eta$. The compact sets $Q_j=R_\eta\cap\overline B(x_j,\rho_{x_j})$ satisfy:
+\begin{itemize}
+  \item each $f(Q_j)$ is good, by Lemma~\ref{lem:A-exact} applied to all compact subsets of $Q_j$, together with Lemma~\ref{lem:A-cpt};
+  \item hence $F_\eta=f(R_\eta)=\bigcup_jf(Q_j)$ is good, by Lemma~\ref{lem:A-union}.
+\end{itemize}
+
+\emph{Upper bound.} Since $K=R_\eta\cup K_\eta$, Lemma~\ref{lem:A-nc} gives, for small $r$,
+\[
+  \Vol(f(K)_r)\le\Vol((F_\eta)_r)+C_0\eta r^q.
+\]
+Hence
+\[
+  \limsup\Vol(f(K)_r)/\omega_qr^q\le\Hm^m(F_\eta)+C_0\eta/\omega_q\le\Hm^m(f(K))+C_0\eta/\omega_q.
+\]
+Letting $\eta\to0$ gives the upper bound.
+
+\emph{Lower bound.} Since $F_\eta\subset f(K)$, we have $\liminf\Vol(f(K)_r)/\omega_qr^q\ge\Hm^m(F_\eta)$ for every $\eta$. As $\eta=1/j\downarrow0$, the compact sets $F_{1/j}$ increase to $f(K\cap\{\sigma>0\})$. This set contains $f(K)\setminus f(Z)$, where $Z=\{x\in K:\sigma(x)=0\}$. By continuity from below and Lemma~\ref{lem:A-null},
+\[
+  \lim_j\Hm^m(F_{1/j})\ge\Hm^m(f(K))-\Hm^m(f(Z))=\Hm^m(f(K)).\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The proof uses only the following:
+\begin{itemize}
+  \item the mean value inequality;
+  \item packing bounds for nets;
+  \item Fubini's theorem;
+  \item the Lipschitz behaviour of Hausdorff measure;
+  \item inner regularity of finite Borel measures on compact metric spaces;
+  \item continuity of measures from above and from below.
+\end{itemize}
+It uses neither the area formula, Sard's theorem nor the inverse function theorem. Theorem~\ref{thm:c1} applies in Proposition~\ref{prop:riem} because, for the sets $E$ of Lemma~\ref{lem:param}, the composites $\varphi\circ F_i$ are restrictions of smooth maps defined on open subsets of $\RR^{n-1}$: compose the smooth graph parametrisations with $\exp_x$ and then with $\varphi$ on the open set where this is defined.
+\end{remark}
+
+\section*{Request for independent review}
+The proofs in this paper have not yet been reviewed by independent human experts. The author asks the mathematical community to examine them and to report any error, gap or earlier result. The formal proof can be checked independently from the published sources (Section~\ref{sec:lean}).
+
+\section*{Use of AI tools}
+OpenAI ChatGPT and Anthropic Claude Code contributed substantially to this work: mathematical discovery, proof development, the Lean formalisation, literature investigation, and preparation of the manuscript. The formal verification rests on the Lean kernel; AI assistance is not a substitute for independent peer review. The author takes responsibility for the final manuscript.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{BalchPetersonShonkwiler}
+B.~Balch, C.~Peterson and C.~Shonkwiler, Distributions of distances and volumes of balls in homogeneous lens spaces, \emph{Differential Geom.\ Appl.} \textbf{74} (2021), 101712. \href{https://doi.org/10.1016/j.difgeo.2020.101712}{doi:10.1016/j.difgeo.2020.101712}.
+
+\bibitem{BBI}
+D.~Burago, Yu.~Burago and S.~Ivanov, \emph{A Course in Metric Geometry}, Graduate Studies in Mathematics \textbf{33}, Amer.\ Math.\ Soc., Providence, RI, 2001.
+
+\bibitem{CannarsaCzarnecki}
+P.~Cannarsa and M.-O.~Czarnecki, Minkowski content for reachable sets, \emph{Manuscripta Math.} \textbf{131} (2010), 507--530. \href{https://doi.org/10.1007/s00229-010-0334-8}{doi:10.1007/s00229-010-0334-8}.
+
+\bibitem{Federer}
+H.~Federer, \emph{Geometric Measure Theory}, Grundlehren der mathematischen Wissenschaften \textbf{153}, Springer, Berlin, 1969.
+
+\bibitem{GrayVanhecke}
+A.~Gray and L.~Vanhecke, Riemannian geometry as determined by the volumes of small geodesic balls, \emph{Acta Math.} \textbf{142} (1979), 157--198. \href{https://doi.org/10.1007/BF02395060}{doi:10.1007/BF02395060}.
+
+\bibitem{Hatcher}
+A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, Cambridge, 2002.
+
+\bibitem{HermanPakianathan}
+M.~Herman and J.~Pakianathan, On the distribution of distances in homogeneous compact metric spaces, \emph{Topology Appl.} \textbf{193} (2015), 97--99. \href{https://doi.org/10.1016/j.topol.2015.06.011}{doi:10.1016/j.topol.2015.06.011}.
+
+\bibitem{Kneser}
+M.~Kneser, Einige Bemerkungen \"uber das Minkowskische Fl\"achenma\ss, \emph{Arch.\ Math.} \textbf{6} (1955), 382--390. \href{https://doi.org/10.1007/BF01900510}{doi:10.1007/BF01900510}.
+
+\bibitem{LTS}
+Left to Solve, problem \texttt{mo-65279}, \url{https://lefttosolve.com/p/mo-65279}.
+
+\bibitem{Memoli}
+F.~M\'emoli, Gromov--Wasserstein distances and the metric approach to object matching, \emph{Found.\ Comput.\ Math.} \textbf{11} (2011), 417--487.
+
+\bibitem{MemoliNeedham}
+F.~M\'emoli and T.~Needham, Distance distributions and inverse problems for metric measure spaces, \emph{Stud.\ Appl.\ Math.} \textbf{149} (2022), 943--1001. \href{https://doi.org/10.1111/sapm.12526}{doi:10.1111/sapm.12526}. Cited from arXiv:1810.09646v5.
+
+\bibitem{MO}
+J.~O'Rourke, Homometric $\Rightarrow$ isometric?, MathOverflow question 65279, 17~May 2011, \url{https://mathoverflow.net/questions/65279}.
+
+\bibitem{MO65491}
+A.~Petrunin, Voronoi cell of lattices with the same profile, MathOverflow question 65491, 20~May 2011, \url{https://mathoverflow.net/questions/65491}.
+
+\bibitem{OMA}
+Open Math Agents (Left to Solve), formal statement \texttt{statements/mo-65279.lean}, commit \path{a76257af31daa8d73bd20306ad2975c3152e8e64}, \url{https://github.com/lefttosolve2/open-math-agents}.
+
+\bibitem{OMAproof}
+Open Math Agents (Left to Solve), formal disproof \texttt{proofs/mo-65279.lean}, pull request~\#173388 by GitHub user \texttt{alireza-karimi}, merged 2~December 2026, merge commit \path{a6fbd5412b0df5d80cef595456a7ea0e06ce463a}, \url{https://github.com/lefttosolve2/open-math-agents/pull/173388}.
+
+\bibitem{Patterson}
+A.~L.~Patterson, Ambiguities in the X-ray analysis of crystal structures, \emph{Phys.\ Rev.} \textbf{65} (1944), 195--201. \href{https://doi.org/10.1103/PhysRev.65.195}{doi:10.1103/PhysRev.65.195}.
+
+\bibitem{RosenblattSeymour}
+J.~Rosenblatt and P.~D.~Seymour, The structure of homometric sets, \emph{SIAM J.\ Algebraic Discrete Methods} \textbf{3} (1982), 343--350.
+
+\bibitem{Sunada}
+T.~Sunada, Riemannian coverings and isospectral manifolds, \emph{Ann.\ of Math.\ (2)} \textbf{121} (1985), 169--186. \href{https://doi.org/10.2307/1971195}{doi:10.2307/1971195}.
+
+\bibitem{TauCeti}
+The TauCeti project, \url{https://github.com/TauCetiProject/TauCeti}, commit \path{70fb755e0776a053b84cda67f170d87bb5b361d8}.
+
+\bibitem{Villa}
+E.~Villa, On the outer Minkowski content of sets, \emph{Ann.\ Mat.\ Pura Appl.\ (4)} \textbf{188} (2009), 619--630. \href{https://doi.org/10.1007/s10231-008-0093-2}{doi:10.1007/s10231-008-0093-2}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

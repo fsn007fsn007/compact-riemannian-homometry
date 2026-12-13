@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Compact Homogeneous Homometric Riemannian Manifolds That Are Not Isometric"
+version: "0.2"
+date-released: 2026-12-13
+authors:
+  - family-names: "Alasmari"
+    given-names: "Fahad"
+abstract: >-
+  A compact, homogeneous counterexample to MathOverflow question 65279 ("Homometric implies isometric?"):
+  quotients H\G and K\G of G = SU(3) x SU(3), with a product of bi-invariant metrics, by non-isomorphic
+  subgroups of order 147 related by the partial inversion (x,y) -> (x,y^-1). Includes a Lean 4
+  formalisation refuting the formal statement OMA.S_mo_65279.main.
+keywords:
+  - homometric manifolds
+  - Riemannian geometry
+  - isometry
+  - Lean 4
+  - formal verification
+license: Apache-2.0
+references:
+  - type: article
+    title: "Homometric => isometric?"
+    url: "https://mathoverflow.net/questions/65279"

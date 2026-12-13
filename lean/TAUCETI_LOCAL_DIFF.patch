@@ -1,0 +1,11 @@
+diff --git a/lakefile.toml b/lakefile.toml
+index 1a0e1be4058..2e4b0abcd86 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -86,3 +86,6 @@ root = "scripts.LocalTest"
+ [[lean_exe]]
+ name = "localLint"
+ root = "scripts.LocalLintMain"
++
++[[lean_lib]]
++name = "Homometry"
