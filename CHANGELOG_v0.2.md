@@ -30,3 +30,17 @@ Its two objections whose premises were shown false have been dropped by agreemen
 - **Bibliography:** every entry was verified against a primary or bibliographic source (`reports/REFERENCE_VERIFICATION.md`), and incorrect metadata was corrected. Unverified or tangential suggestions were dropped (Aydın–Iacobelli, Aldous–Blanc–Curien) or kept only as context with corrected titles (Herman–Pakianathan, Balch et al.).
 - **Typesetting:** PDF metadata added; ragged-right bibliography; breakable tables with repeated headers; no overfull boxes.
 - **AI disclosure:** rewritten as the author directed.
+
+## Second referee round (v0.2, revised 13 Dec 2026)
+
+| ID | Point | Decision | Change |
+|---|---|---|---|
+| M01 | "case s = 16" in Lemma 3.3, which is stated for a general G | Accepted | Now "s = dim G" |
+| M02 | "Since Γ is finite, the infimum is attained" was ambiguous | Accepted | Now states d_X(p(z),p(w)) = inf_γ d_G(z,γw), a minimum over the finite set Γ. No claim about minimising curves |
+| M03 | Punctured plane: "removing a point does not change the volume of any neighbourhood" was too loose | Accepted | The removed point lies in the closure of the rest of the circle, so the distance function is unchanged; the tube in X is the tube in Y minus the origin |
+| M04 | Lean table overstated `metricVolume_eq` | Accepted (important) | `metricVolume_eq` proves only that the official measure equals the Euclidean-normalised Hausdorff measure. The identification with the Riemannian volume is now a separate row, marked *informal* and cited to Federer 3.2.46; the formal statement does not need it |
+| E1 | Set-builder notation for H, K in the abstract | Accepted | Done |
+| E2 | minimizing → minimising (British) | Accepted | 4 occurrences |
+| E3 | Keep Proposition 3.4 on one page | Accepted | needspace; now entirely on p. 7 |
+| E4 | Add repository URL **and release commit** | URL accepted; commit rejected | A file cannot contain the hash of the commit that contains it. The URL is in §6.2. The release is identified by the repository tag/commit and by MANIFEST.sha256 |
+| E5 | Remove "pre-release, not for circulation" | Deferred | It is removed only when the author approves public release, after the independent rebuild |
