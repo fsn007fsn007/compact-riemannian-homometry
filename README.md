@@ -3,7 +3,7 @@
 This repository contains the paper and the Lean 4 formalisation for a compact, homogeneous counterexample to
 J. O'Rourke's MathOverflow question 65279, "Homometric ⇒ isometric?".
 
-- `paper/`: LaTeX source and PDF, version 0.2. DOI reserved on Zenodo: 10.5281/zenodo.25139299 (resolves once the record is published).
+- `paper/`: LaTeX source and PDF, version 0.2. Published on Zenodo: https://doi.org/10.5281/zenodo.25139299.
 - `lean/`: the Lean development (`Homometry/`), the pinned project files, and `Audit.lean`.
 - `evidence/`: verification evidence recorded at build time, and copies of the upstream Left to Solve files.
 - `reports/`: the reference verification and the adversarial novelty search.
