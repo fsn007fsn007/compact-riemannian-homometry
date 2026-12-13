@@ -72,5 +72,6 @@ The hashes of the built tree are in `evidence/sha256_pod_tree.txt`.
 
 ## AI disclosure
 
-OpenAI ChatGPT and Anthropic Claude Code contributed substantially to the mathematical discovery, proof development, formalisation,
-literature investigation and manuscript preparation. The author takes responsibility for the final manuscript.
+OpenAI ChatGPT (GPT-6.2, chat mode) contributed substantially to the mathematical discovery, proof development, formalisation,
+literature investigation and manuscript preparation. AI tools were also used to improve the English wording, as English is not the
+author's first language. The author takes responsibility for the final manuscript.
