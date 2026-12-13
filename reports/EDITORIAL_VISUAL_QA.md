@@ -18,6 +18,6 @@
 
 ## Remaining
 
-- **Red label:** "Version 0.2 — pre-release, not for circulation" stays until the author releases the paper.
+- **Release label:** the red pre-release label was removed when the author approved release.
 - **Spelling:** British throughout (centre, neighbourhood, normalised, formalisation).
 - **Accessibility:** some math glyphs lack ToUnicode maps (standard for Latin Modern math). This affects text extraction only, not appearance.

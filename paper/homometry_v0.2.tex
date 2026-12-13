@@ -53,7 +53,7 @@
 
 \title{Compact Homogeneous Homometric Riemannian Manifolds\\ That Are Not Isometric}
 \author{Fahad Alasmari\\ \normalsize Independent researcher}
-\date{December 2026 \\[2pt] \normalsize\textcolor{red!70!black}{Version 0.2 --- pre-release, not for circulation}}
+\date{December 2026 \\[2pt] \normalsize Version 0.2 \\[2pt] \small DOI: \href{https://doi.org/10.5281/zenodo.25139299}{10.5281/zenodo.25139299}}
 
 \setlength{\emergencystretch}{3em}
 \begin{document}
@@ -477,7 +477,7 @@ The development is built on top of the TauCeti library \cite{TauCeti}, with the 
   \item Mathlib commit \path{a7bad5ae42e320dcf36ebf887120108d5239c727};
   \item all further pins as recorded in the accompanying \texttt{lake-manifest.json}.
 \end{itemize}
-The only change to TauCeti is one added \texttt{lean\_lib} entry in its lakefile. The command \texttt{lake build Homometry.R5.A.Disproof} completed successfully. \texttt{\#print axioms} reports \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for \texttt{Homometry.R5.disproof} and for each of its principal components listed below; in particular \texttt{sorryAx} does not occur. As a supplementary check, a textual search of the sources finds no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern} or \texttt{axiom} declarations. The build was run on a rented machine that no longer exists, and the logs were recorded at the time. An independent rebuild from the release package is part of the release checklist. The release package, with the Lean sources, pins, build evidence and a SHA-256 manifest of every file, is at \url{https://github.com/fsn007fsn007/compact-riemannian-homometry}.
+The only change to TauCeti is one added \texttt{lean\_lib} entry in its lakefile. The command \texttt{lake build Homometry.R5.A.Disproof} completed successfully. \texttt{\#print axioms} reports \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for \texttt{Homometry.R5.disproof} and for each of its principal components listed below; in particular \texttt{sorryAx} does not occur. As a supplementary check, a textual search of the sources finds no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern} or \texttt{axiom} declarations. The build was run on a rented machine that no longer exists, and the logs were recorded at the time. It has not been repeated independently; the release package contains everything needed to do so. The release package, with the Lean sources, pins, build evidence and a SHA-256 manifest of every file, is at \url{https://github.com/fsn007fsn007/compact-riemannian-homometry}.
 
 \needspace{14\baselineskip}
 \subsection{Correspondence between the paper and the formal proof}

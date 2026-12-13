@@ -3,7 +3,7 @@
 This repository contains the paper and the Lean 4 formalisation for a compact, homogeneous counterexample to
 J. O'Rourke's MathOverflow question 65279, "Homometric ⇒ isometric?".
 
-- `paper/`: LaTeX source and PDF, version 0.2. This is a pre-release.
+- `paper/`: LaTeX source and PDF, version 0.2. DOI reserved on Zenodo: 10.5281/zenodo.25139299 (resolves once the record is published).
 - `lean/`: the Lean development (`Homometry/`), the pinned project files, and `Audit.lean`.
 - `evidence/`: verification evidence recorded at build time, and copies of the upstream Left to Solve files.
 - `reports/`: the reference verification and the adversarial novelty search.
@@ -55,8 +55,8 @@ lake build Homometry.R5.A.Disproof
 lake env lean Audit.lean                    # every line must report [propext, Classical.choice, Quot.sound]
 ```
 
-The recorded build (`evidence/README_EVIDENCE.md`) was run on a machine that no longer exists. **An independent clean rebuild from this
-package is still to be done before public release.**
+The recorded build (`evidence/README_EVIDENCE.md`) was run on a machine that no longer exists. It has not been repeated
+independently; this package contains everything needed to do so.
 
 The `Homometry/` tree here is the built tree minus one retired scratch file, `Homometry/R5/C/old/Pinned.lean`, which is never imported.
 The hashes of the built tree are in `evidence/sha256_pod_tree.txt`.

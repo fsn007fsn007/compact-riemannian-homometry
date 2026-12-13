@@ -17,6 +17,7 @@ keywords:
   - isometry
   - Lean 4
   - formal verification
+doi: 10.5281/zenodo.25139299
 license: Apache-2.0
 references:
   - type: article
